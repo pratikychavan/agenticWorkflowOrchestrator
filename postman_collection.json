@@ -1,0 +1,936 @@
+{
+  "info": {
+    "name": "Agent Execution Platform API",
+    "description": "Complete REST API collection for the Agent Execution Platform. Tests all 37 endpoints across Organizations, Projects, Tools, Agents, Runs, and Tool Executions.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "2.1.0"
+  },
+  "variable": [
+    {
+      "key": "API_BASE",
+      "value": "http://localhost:8000/api",
+      "type": "string"
+    },
+    {
+      "key": "ORGANIZATION_ID",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "PROJECT_ID",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "TOOL_1_ID",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "TOOL_2_ID",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "AGENT_ID",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "AGENT_RUN_ID",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. System Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/health",
+              "host": ["{{API_BASE}}"],
+              "path": ["health"]
+            },
+            "description": "System health check - database connectivity and stuck execution detection."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "1. Organizations",
+      "item": [
+        {
+          "name": "Create Organization",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('ORGANIZATION_ID', jsonData.id);",
+                  "    console.log('Organization ID saved:', jsonData.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Acme Corporation\"\n}"
+            },
+            "url": {
+              "raw": "{{API_BASE}}/organizations/",
+              "host": ["{{API_BASE}}"],
+              "path": ["organizations", ""]
+            },
+            "description": "Create a new organization. ID is auto-saved to ORGANIZATION_ID variable."
+          },
+          "response": []
+        },
+        {
+          "name": "List Organizations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/organizations/",
+              "host": ["{{API_BASE}}"],
+              "path": ["organizations", ""]
+            },
+            "description": "List all organizations with project counts."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Organization",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/organizations/{{ORGANIZATION_ID}}/",
+              "host": ["{{API_BASE}}"],
+              "path": ["organizations", "{{ORGANIZATION_ID}}", ""]
+            },
+            "description": "Get organization details including project count."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Organization",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Organization Name\"\n}"
+            },
+            "url": {
+              "raw": "{{API_BASE}}/organizations/{{ORGANIZATION_ID}}/",
+              "host": ["{{API_BASE}}"],
+              "path": ["organizations", "{{ORGANIZATION_ID}}", ""]
+            },
+            "description": "Update organization details."
+          },
+          "response": []
+        },
+        {
+          "name": "List Projects in Organization",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/organizations/{{ORGANIZATION_ID}}/projects/",
+              "host": ["{{API_BASE}}"],
+              "path": ["organizations", "{{ORGANIZATION_ID}}", "projects", ""]
+            },
+            "description": "List all projects within this organization."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Organization",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/organizations/{{ORGANIZATION_ID}}/",
+              "host": ["{{API_BASE}}"],
+              "path": ["organizations", "{{ORGANIZATION_ID}}", ""]
+            },
+            "description": "Delete organization and cascade to all projects."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Projects",
+      "item": [
+        {
+          "name": "Create Project",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('PROJECT_ID', jsonData.id);",
+                  "    console.log('Project ID saved:', jsonData.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"organization\": \"{{ORGANIZATION_ID}}\",\n  \"name\": \"AI Automation Project\"\n}"
+            },
+            "url": {
+              "raw": "{{API_BASE}}/projects/",
+              "host": ["{{API_BASE}}"],
+              "path": ["projects", ""]
+            },
+            "description": "Create project in organization. ID is auto-saved to PROJECT_ID variable."
+          },
+          "response": []
+        },
+        {
+          "name": "List All Projects",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/projects/",
+              "host": ["{{API_BASE}}"],
+              "path": ["projects", ""]
+            },
+            "description": "List all projects across all organizations."
+          },
+          "response": []
+        },
+        {
+          "name": "List Projects by Organization",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/projects/?organization_id={{ORGANIZATION_ID}}",
+              "host": ["{{API_BASE}}"],
+              "path": ["projects", ""],
+              "query": [
+                {
+                  "key": "organization_id",
+                  "value": "{{ORGANIZATION_ID}}"
+                }
+              ]
+            },
+            "description": "Filter projects by organization."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Project",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/projects/{{PROJECT_ID}}/",
+              "host": ["{{API_BASE}}"],
+              "path": ["projects", "{{PROJECT_ID}}", ""]
+            },
+            "description": "Get project details including agent count."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Project",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"organization\": \"{{ORGANIZATION_ID}}\",\n  \"name\": \"Updated Project Name\"\n}"
+            },
+            "url": {
+              "raw": "{{API_BASE}}/projects/{{PROJECT_ID}}/",
+              "host": ["{{API_BASE}}"],
+              "path": ["projects", "{{PROJECT_ID}}", ""]
+            },
+            "description": "Update project details."
+          },
+          "response": []
+        },
+        {
+          "name": "List Agents in Project",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/projects/{{PROJECT_ID}}/agents/",
+              "host": ["{{API_BASE}}"],
+              "path": ["projects", "{{PROJECT_ID}}", "agents", ""]
+            },
+            "description": "List all agents within this project."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Project",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/projects/{{PROJECT_ID}}/",
+              "host": ["{{API_BASE}}"],
+              "path": ["projects", "{{PROJECT_ID}}", ""]
+            },
+            "description": "Delete project and cascade to all agents."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Tools",
+      "item": [
+        {
+          "name": "Create Tool - Multiply",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('TOOL_1_ID', jsonData.id);",
+                  "    console.log('Tool 1 ID saved:', jsonData.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"multiply\",\n  \"version\": \"1.0.0\",\n  \"scope\": \"project\",\n  \"project_id\": \"{{PROJECT_ID}}\",\n  \"executor\": \"python\",\n  \"entrypoint\": \"runtime.sample_tools:multiply\",\n  \"schema\": {\n    \"parameters\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"a\": {\"type\": \"number\"},\n        \"b\": {\"type\": \"number\"}\n      },\n      \"required\": [\"a\", \"b\"]\n    }\n  }\n}"
+            },
+            "url": {
+              "raw": "{{API_BASE}}/tools/",
+              "host": ["{{API_BASE}}"],
+              "path": ["tools", ""]
+            },
+            "description": "Create multiply tool. ID is auto-saved to TOOL_1_ID variable."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Tool - Add",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('TOOL_2_ID', jsonData.id);",
+                  "    console.log('Tool 2 ID saved:', jsonData.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"add\",\n  \"version\": \"1.0.0\",\n  \"scope\": \"project\",\n  \"project_id\": \"{{PROJECT_ID}}\",\n  \"executor\": \"python\",\n  \"entrypoint\": \"runtime.sample_tools:add\",\n  \"schema\": {\n    \"parameters\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"a\": {\"type\": \"number\"},\n        \"b\": {\"type\": \"number\"}\n      },\n      \"required\": [\"a\", \"b\"]\n    }\n  }\n}"
+            },
+            "url": {
+              "raw": "{{API_BASE}}/tools/",
+              "host": ["{{API_BASE}}"],
+              "path": ["tools", ""]
+            },
+            "description": "Create add tool. ID is auto-saved to TOOL_2_ID variable."
+          },
+          "response": []
+        },
+        {
+          "name": "List Tools",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/tools/",
+              "host": ["{{API_BASE}}"],
+              "path": ["tools", ""]
+            },
+            "description": "List all tools."
+          },
+          "response": []
+        },
+        {
+          "name": "List Tools by Scope",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/tools/?scope=project",
+              "host": ["{{API_BASE}}"],
+              "path": ["tools", ""],
+              "query": [
+                {
+                  "key": "scope",
+                  "value": "project",
+                  "description": "org or project"
+                }
+              ]
+            },
+            "description": "Filter tools by scope (org or project)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Tool",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/tools/{{TOOL_1_ID}}/",
+              "host": ["{{API_BASE}}"],
+              "path": ["tools", "{{TOOL_1_ID}}", ""]
+            },
+            "description": "Get tool details including schema."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Tool",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"multiply\",\n  \"version\": \"1.0.1\",\n  \"scope\": \"project\",\n  \"project_id\": \"{{PROJECT_ID}}\",\n  \"executor\": \"python\",\n  \"entrypoint\": \"runtime.sample_tools:multiply\",\n  \"schema\": {\n    \"parameters\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"a\": {\"type\": \"number\"},\n        \"b\": {\"type\": \"number\"}\n      },\n      \"required\": [\"a\", \"b\"]\n    }\n  }\n}"
+            },
+            "url": {
+              "raw": "{{API_BASE}}/tools/{{TOOL_1_ID}}/",
+              "host": ["{{API_BASE}}"],
+              "path": ["tools", "{{TOOL_1_ID}}", ""]
+            },
+            "description": "Update tool details."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Tool",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/tools/{{TOOL_1_ID}}/",
+              "host": ["{{API_BASE}}"],
+              "path": ["tools", "{{TOOL_1_ID}}", ""]
+            },
+            "description": "Delete tool."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Agents",
+      "item": [
+        {
+          "name": "Create Agent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('AGENT_ID', jsonData.id);",
+                  "    console.log('Agent ID saved:', jsonData.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project_id\": \"{{PROJECT_ID}}\",\n  \"name\": \"Calculator Agent\",\n  \"description\": \"An agent that performs arithmetic calculations\",\n  \"planner_model\": \"gpt-4\",\n  \"max_steps\": 10\n}"
+            },
+            "url": {
+              "raw": "{{API_BASE}}/agents/",
+              "host": ["{{API_BASE}}"],
+              "path": ["agents", ""]
+            },
+            "description": "Create agent. ID is auto-saved to AGENT_ID variable."
+          },
+          "response": []
+        },
+        {
+          "name": "List Agents",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/agents/",
+              "host": ["{{API_BASE}}"],
+              "path": ["agents", ""]
+            },
+            "description": "List all agents."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Agent",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/agents/{{AGENT_ID}}/",
+              "host": ["{{API_BASE}}"],
+              "path": ["agents", "{{AGENT_ID}}", ""]
+            },
+            "description": "Get agent details including linked tools."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Agent (Inactive Only)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project_id\": \"{{PROJECT_ID}}\",\n  \"name\": \"Updated Agent Name\",\n  \"description\": \"Updated description\",\n  \"planner_model\": \"gpt-4-turbo\",\n  \"max_steps\": 15\n}"
+            },
+            "url": {
+              "raw": "{{API_BASE}}/agents/{{AGENT_ID}}/",
+              "host": ["{{API_BASE}}"],
+              "path": ["agents", "{{AGENT_ID}}", ""]
+            },
+            "description": "Update agent (only works when inactive)."
+          },
+          "response": []
+        },
+        {
+          "name": "Link Tool to Agent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tool_id\": \"{{TOOL_1_ID}}\"\n}"
+            },
+            "url": {
+              "raw": "{{API_BASE}}/agents/{{AGENT_ID}}/tools/link/",
+              "host": ["{{API_BASE}}"],
+              "path": ["agents", "{{AGENT_ID}}", "tools", "link", ""]
+            },
+            "description": "Link tool to agent (only works when inactive)."
+          },
+          "response": []
+        },
+        {
+          "name": "Link Second Tool to Agent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tool_id\": \"{{TOOL_2_ID}}\"\n}"
+            },
+            "url": {
+              "raw": "{{API_BASE}}/agents/{{AGENT_ID}}/tools/link/",
+              "host": ["{{API_BASE}}"],
+              "path": ["agents", "{{AGENT_ID}}", "tools", "link", ""]
+            },
+            "description": "Link second tool to agent."
+          },
+          "response": []
+        },
+        {
+          "name": "List Agent Tools",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/agents/{{AGENT_ID}}/tools/",
+              "host": ["{{API_BASE}}"],
+              "path": ["agents", "{{AGENT_ID}}", "tools", ""]
+            },
+            "description": "List all tools linked to this agent."
+          },
+          "response": []
+        },
+        {
+          "name": "Unlink Tool from Agent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tool_id\": \"{{TOOL_2_ID}}\"\n}"
+            },
+            "url": {
+              "raw": "{{API_BASE}}/agents/{{AGENT_ID}}/tools/unlink/",
+              "host": ["{{API_BASE}}"],
+              "path": ["agents", "{{AGENT_ID}}", "tools", "unlink", ""]
+            },
+            "description": "Unlink tool from agent (only works when inactive)."
+          },
+          "response": []
+        },
+        {
+          "name": "Validate Agent",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/agents/{{AGENT_ID}}/validate/",
+              "host": ["{{API_BASE}}"],
+              "path": ["agents", "{{AGENT_ID}}", "validate", ""]
+            },
+            "description": "Validate agent configuration before activation."
+          },
+          "response": []
+        },
+        {
+          "name": "Activate Agent",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/agents/{{AGENT_ID}}/activate/",
+              "host": ["{{API_BASE}}"],
+              "path": ["agents", "{{AGENT_ID}}", "activate", ""]
+            },
+            "description": "Activate agent - materializes immutable runtime spec."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Runtime Spec (Bootstrap)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/agents/{{AGENT_ID}}/runtime-spec",
+              "host": ["{{API_BASE}}"],
+              "path": ["agents", "{{AGENT_ID}}", "runtime-spec"]
+            },
+            "description": "Get immutable runtime spec. Called ONCE by agent runner at startup."
+          },
+          "response": []
+        },
+        {
+          "name": "Deactivate Agent",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/agents/{{AGENT_ID}}/deactivate/",
+              "host": ["{{API_BASE}}"],
+              "path": ["agents", "{{AGENT_ID}}", "deactivate", ""]
+            },
+            "description": "Deactivate agent to allow modifications."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Agent",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/agents/{{AGENT_ID}}/",
+              "host": ["{{API_BASE}}"],
+              "path": ["agents", "{{AGENT_ID}}", ""]
+            },
+            "description": "Delete agent and all its runs."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Agent Runs",
+      "item": [
+        {
+          "name": "Trigger Agent Run",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('AGENT_RUN_ID', jsonData.id);",
+                  "    console.log('Agent Run ID saved:', jsonData.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"input_data\": {\n    \"user_input\": \"What is 7 * 6?\"\n  },\n  \"metadata\": {\n    \"source\": \"postman\",\n    \"test\": true\n  }\n}"
+            },
+            "url": {
+              "raw": "{{API_BASE}}/agents/{{AGENT_ID}}/runs/",
+              "host": ["{{API_BASE}}"],
+              "path": ["agents", "{{AGENT_ID}}", "runs", ""]
+            },
+            "description": "Trigger agent run (async). The agent runner will AUTOMATICALLY execute in the background. Returns immediately with run ID in 'submitted' state. ID is auto-saved to AGENT_RUN_ID variable. Add ?auto_execute=false to disable automatic execution."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Agent Run Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/agent-runs/{{AGENT_RUN_ID}}/",
+              "host": ["{{API_BASE}}"],
+              "path": ["agent-runs", "{{AGENT_RUN_ID}}", ""]
+            },
+            "description": "Get full run status including state, result, transitions, and tool executions."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Execution Flow",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/agent-runs/{{AGENT_RUN_ID}}/execution-flow/",
+              "host": ["{{API_BASE}}"],
+              "path": ["agent-runs", "{{AGENT_RUN_ID}}", "execution-flow", ""]
+            },
+            "description": "Get detailed execution flow with timeline, state transitions, tool executions, durations, and a human-readable narrative of what happened during the run."
+          },
+          "response": []
+        },
+        {
+          "name": "List Agent Runs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/agents/{{AGENT_ID}}/runs/",
+              "host": ["{{API_BASE}}"],
+              "path": ["agents", "{{AGENT_ID}}", "runs", ""]
+            },
+            "description": "List all runs for this agent."
+          },
+          "response": []
+        },
+        {
+          "name": "List All Runs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/agent-runs/",
+              "host": ["{{API_BASE}}"],
+              "path": ["agent-runs", ""]
+            },
+            "description": "List all runs across all agents."
+          },
+          "response": []
+        },
+        {
+          "name": "List Runs by State",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/agent-runs/?state=completed",
+              "host": ["{{API_BASE}}"],
+              "path": ["agent-runs", ""],
+              "query": [
+                {
+                  "key": "state",
+                  "value": "completed",
+                  "description": "submitted | running | completed | failed | cancelled"
+                },
+                {
+                  "key": "agent_id",
+                  "value": "{{AGENT_ID}}",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Filter runs by state and/or agent."
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Agent Run",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/agent-runs/{{AGENT_RUN_ID}}/cancel/",
+              "host": ["{{API_BASE}}"],
+              "path": ["agent-runs", "{{AGENT_RUN_ID}}", "cancel", ""]
+            },
+            "description": "Cancel a running agent run. Only works if state is 'submitted' or 'running'."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. Tool Executions",
+      "item": [
+        {
+          "name": "List All Tool Executions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/tool-executions/",
+              "host": ["{{API_BASE}}"],
+              "path": ["tool-executions", ""]
+            },
+            "description": "List all tool executions across all runs."
+          },
+          "response": []
+        },
+        {
+          "name": "List Tool Executions by Run",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/tool-executions/?agent_run_id={{AGENT_RUN_ID}}",
+              "host": ["{{API_BASE}}"],
+              "path": ["tool-executions", ""],
+              "query": [
+                {
+                  "key": "agent_run_id",
+                  "value": "{{AGENT_RUN_ID}}"
+                },
+                {
+                  "key": "state",
+                  "value": "completed",
+                  "disabled": true,
+                  "description": "Filter by state"
+                }
+              ]
+            },
+            "description": "List all tool executions for an agent run."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Tool Execution Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{API_BASE}}/tool-executions/{{TOOL_EXECUTION_ID}}/",
+              "host": ["{{API_BASE}}"],
+              "path": ["tool-executions", "{{TOOL_EXECUTION_ID}}", ""]
+            },
+            "description": "Get specific tool execution details."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

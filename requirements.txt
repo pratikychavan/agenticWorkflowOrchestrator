@@ -1,0 +1,28 @@
+# Django and Database
+Django>=4.2,<5.0
+psycopg2-binary>=2.9
+python-dotenv>=1.0
+
+# JSON Schema validation
+jsonschema>=4.0
+
+# HTTP requests for remote executor
+requests>=2.31
+
+# OpenAI (optional - for planner)
+# openai>=1.0
+
+# Prometheus metrics (optional)
+# prometheus-client>=0.19
+
+# Testing
+pytest>=7.4
+pytest-django>=4.5
+
+# Code quality
+black>=23.0
+flake8>=6.0
+mypy>=1.5
+
+# Production server
+gunicorn>=21.0
